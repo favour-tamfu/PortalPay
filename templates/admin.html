@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block wrapclass %}wide{% endblock %}
+{% block body %}
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h1>Operator dashboard</h1>
+    <form method="post" action="{{ url_for('admin_logout') }}" style="margin:0"><button class="secondary" style="width:auto;margin:0;padding:8px 14px;font-size:14px">Sign out</button></form>
+  </div>
+  <div class="stats" style="margin-top:12px">
+    {% set total = s.per_site | sum(attribute='revenue') %}
+    {% set today = s.per_site | sum(attribute='today') %}
+    <div class="card stat"><span class="muted">Revenue, all time</span><b>{{ total }} FCFA</b></div>
+    <div class="card stat"><span class="muted">Revenue today</span><b>{{ today }} FCFA</b></div>
+    <div class="card stat"><span class="muted">Active passes</span><b>{{ s.active }}</b></div>
+    <div class="card stat"><span class="muted">Passes sold</span><b>{{ s.per_site | sum(attribute='sold') }}</b></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Per hotspot</h2>
+  <table>
+    <tr><th>Hotspot</th><th>Operator</th><th>Sold</th><th>Failed</th><th>Today</th><th>Revenue</th></tr>
+    {% for r in s.per_site %}
+    <tr><td>{{ r.name }}<div class="muted">{{ r.city }}</div></td><td>{{ r.operator }}</td><td>{{ r.sold }}</td><td>{{ r.failed }}</td><td>{{ r.today }} FCFA</td><td><b>{{ r.revenue }} FCFA</b></td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="card">
+  <h2>Roaming: passes used at a different hotspot than where they were bought</h2>
+  {% if s.roaming %}
+  <table><tr><th>Bought at</th><th>Used at</th><th>Logins</th></tr>
+    {% for r in s.roaming %}<tr><td>{{ r.paid_at }}</td><td>{{ r.used_at }}</td><td>{{ r.n }}</td></tr>{% endfor %}
+  </table>
+  {% else %}<p class="muted">No roaming logins yet.</p>{% endif %}
+</div>
+
+<div class="card">
+  <h2>Pass prices</h2>
+  <table>
+    {% for p in plans %}
+    <tr>
+      <td><b>{{ p.name }}</b></td>
+      <td><input form="plan{{ p.id }}" type="number" name="price" value="{{ p.price }}" min="50" max="100000" style="width:110px;font-size:15px;padding:6px"> FCFA</td>
+      <td><label style="margin:0;font-weight:400"><input form="plan{{ p.id }}" type="checkbox" name="active" {% if p.active %}checked{% endif %}> on sale</label></td>
+      <td><button form="plan{{ p.id }}" style="width:auto;margin:0;padding:6px 14px;font-size:14px">Save</button></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% for p in plans %}<form id="plan{{ p.id }}" method="post" action="{{ url_for('admin_plan', plan_id=p.id) }}"></form>{% endfor %}
+</div>
+
+<div class="card">
+  <h2>Recent payments</h2>
+  <table>
+    <tr><th>Time</th><th>Hotspot</th><th>Number</th><th>Pass</th><th>Amount</th><th>Status</th><th>MeSomb ref</th></tr>
+    {% for o in s.recent %}
+    <tr><td>{{ o.created_at|local_time }}</td><td>{{ o.site_name }}</td>
+        <td>{{ o.phone[:3] }}•••{{ o.phone[-3:] }}</td><td>{{ o.plan_name }}</td><td>{{ o.amount }}</td>
+        <td><span class="pill {{ o.status }}">{{ o.status }}</span>{% if o.status=='failed' %}<div class="muted">{{ o.message }}</div>{% endif %}</td>
+        <td class="muted">{{ o.mesomb_pk or '' }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

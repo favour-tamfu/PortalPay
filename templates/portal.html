@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block body %}
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+<div class="card">
+  <p class="muted" style="margin:0">{{ site.name }} · {{ site.city }}</p>
+  <h1>{{ t.choose_pass }}</h1>
+  <form method="post" action="{{ url_for('pay', site_id=site.id) }}" id="payform">
+    <div class="plans">
+      {% for p in plans %}
+      <label class="plan"><input type="radio" name="plan_id" value="{{ p.id }}" {% if loop.first %}checked{% endif %}>
+        <b>{{ p.name }}</b><span class="price">{{ "{:,}".format(p.price).replace(",", " ") }} FCFA</span></label>
+      {% endfor %}
+    </div>
+    <label for="phone">{{ t.phone }}</label>
+    <input type="tel" id="phone" name="phone" inputmode="numeric" autocomplete="tel"
+           placeholder="{{ t.phone_hint }}" value="{{ phone }}" required>
+    <label>{{ t.operator }}</label>
+    <div class="ops">
+      <label class="op mtn"><input type="radio" name="service" value="MTN" id="op-mtn">MTN MoMo</label>
+      <label class="op orange"><input type="radio" name="service" value="ORANGE" id="op-orange">Orange Money</label>
+    </div>
+    <button type="submit" id="paybtn">{{ t.pay }}</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>{{ t.have_code }}</h2>
+  <p class="muted">{{ t.have_code_hint }}</p>
+  <form method="post" action="{{ url_for('connect', site_id=site.id) }}">
+    <label for="phone2">{{ t.phone }}</label>
+    <input type="tel" id="phone2" name="phone" inputmode="numeric" value="{{ phone }}" required>
+    <label for="code">{{ t.code }}</label>
+    <input type="text" id="code" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
+    <button class="secondary">{{ t.connect }}</button>
+  </form>
+</div>
+
+<script>
+// Pre-select the operator from the number prefix; the user can still change it.
+const phone = document.getElementById('phone');
+function guess() {
+  const d = phone.value.replace(/\D/g, '').replace(/^237/, '');
+  if (d.length < 3) return;
+  const p2 = d.slice(0, 2), p3 = d.slice(0, 3);
+  const mtn = d.startsWith('6000000') || p2 === '67' || ['650','651','652','653','654','680','681','682','683'].includes(p3);
+  const ora = p2 === '69' || ['655','656','657','658','659','686','687','688','689'].includes(p3);
+  if (mtn) document.getElementById('op-mtn').checked = true;
+  if (ora) document.getElementById('op-orange').checked = true;
+}
+phone.addEventListener('input', guess); guess();
+document.getElementById('payform').addEventListener('submit', () => {
+  const b = document.getElementById('paybtn'); b.disabled = true; b.textContent = '…';
+});
+</script>
+{% endblock %}

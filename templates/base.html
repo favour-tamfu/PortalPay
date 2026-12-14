@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}PortalPay{% endblock %}</title>
+<style>
+  :root { --ink:#14213d; --muted:#5c6577; --line:#e3e6ec; --bg:#f6f7f9; --brand:#0b6e4f;
+          --mtn:#ffcc00; --orange:#ff6600; --bad:#b3261e; --good:#0b6e4f; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         color:var(--ink); background:var(--bg); line-height:1.45; }
+  .wrap { max-width:440px; margin:0 auto; padding:16px; }
+  .wide { max-width:980px; }
+  header.top { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .logo { font-weight:800; font-size:20px; letter-spacing:-.3px; color:var(--brand); text-decoration:none; }
+  .lang { font-size:14px; color:var(--muted); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:14px; }
+  h1 { font-size:22px; margin:0 0 6px; } h2 { font-size:17px; margin:0 0 12px; }
+  .muted { color:var(--muted); font-size:14px; }
+  label { display:block; font-size:14px; font-weight:600; margin:14px 0 6px; }
+  input[type=tel], input[type=text], input[type=password], input[type=number] {
+    width:100%; font-size:18px; padding:12px; border:1px solid var(--line); border-radius:10px; }
+  .plans { display:grid; gap:8px; }
+  .plan { display:flex; justify-content:space-between; align-items:center; padding:14px;
+          border:2px solid var(--line); border-radius:12px; cursor:pointer; }
+  .plan input { display:none; }
+  .plan:has(input:checked) { border-color:var(--brand); background:#eef7f3; }
+  .plan b { font-size:16px; } .price { font-weight:800; }
+  .ops { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .op { text-align:center; padding:12px; border:2px solid var(--line); border-radius:12px; cursor:pointer; font-weight:700; }
+  .op input { display:none; }
+  .op.mtn:has(input:checked) { border-color:#d4a800; background:#fff8d6; }
+  .op.orange:has(input:checked) { border-color:var(--orange); background:#fff0e6; }
+  button, .btn { display:block; width:100%; margin-top:16px; padding:14px; font-size:17px; font-weight:700;
+           color:#fff; background:var(--brand); border:0; border-radius:12px; cursor:pointer; text-align:center; text-decoration:none; }
+  button.secondary, .btn.secondary { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  .error { background:#fdecea; color:var(--bad); padding:12px; border-radius:10px; font-size:15px; margin-bottom:12px; }
+  .banner { background:#fff4cc; color:#6b5400; font-size:13px; padding:8px 12px; border-radius:8px; margin-bottom:12px; }
+  .code { font-family: ui-monospace, Consolas, monospace; font-size:40px; font-weight:800; letter-spacing:8px; text-align:center; margin:10px 0; }
+  .center { text-align:center; }
+  .spinner { width:44px; height:44px; margin:18px auto; border:4px solid var(--line); border-top-color:var(--brand); border-radius:50%; animation:spin 1s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); }
+  .pill { font-size:12px; padding:2px 8px; border-radius:20px; font-weight:700; }
+  .pill.success { background:#e3f4ec; color:var(--good); } .pill.failed { background:#fdecea; color:var(--bad); }
+  .pill.pending { background:#fff4cc; color:#6b5400; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+  .stat b { font-size:24px; display:block; }
+</style>
+</head>
+<body>
+<div class="wrap {% block wrapclass %}{% endblock %}">
+  <header class="top">
+    <a class="logo" href="/">PortalPay</a>
+    <a class="lang" href="?lang={{ t.switch_code }}">{{ t.switch }}</a>
+  </header>
+  {% if payment_mode == 'fake' %}<div class="banner">{{ t.demo_banner }}</div>{% endif %}
+  {% if show_test_numbers %}<div class="banner">{{ t.sandbox_banner|safe }}</div>{% endif %}
+  {% block body %}{% endblock %}
+  <p class="muted center" style="margin-top:24px">Payments by MeSomb · MTN MoMo · Orange Money</p>
+</div>
+</body>
+</html>

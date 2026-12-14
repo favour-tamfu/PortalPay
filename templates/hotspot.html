@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="card center">
+  <p class="muted">{{ t.connected_to }}</p>
+  <h1>📶 {{ site.name }}</h1>
+  <p class="muted">{{ site.city }}</p>
+  {% if online %}
+    <p style="font-size:20px;font-weight:700;color:var(--good)"><span class="dot" style="background:var(--good)"></span>{{ t.online }}</p>
+    <p>{{ t.time_left }}: <b>{{ fmt_minutes(left) }}</b></p>
+    <form method="post" action="{{ url_for('disconnect', site_id=site.id) }}">
+      <button class="secondary">{{ t.disconnect }}</button>
+    </form>
+  {% else %}
+    {% if replaced %}<div class="error">{{ t.replaced }}</div>{% endif %}
+    <p style="font-size:18px;color:var(--bad)"><span class="dot" style="background:var(--bad)"></span>{{ t.no_internet }}</p>
+    <a class="btn" href="{{ url_for('portal', site_id=site.id) }}">{{ t.get_online }}</a>
+  {% endif %}
+</div>
+{% endblock %}

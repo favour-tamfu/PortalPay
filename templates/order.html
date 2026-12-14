@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="card center" id="box">
+  <div id="waiting">
+    <div class="spinner"></div>
+    <h1>{{ t.waiting_title }}</h1>
+    <p class="muted">{{ t.waiting_body.replace("{phone}", order.phone) }}</p>
+    <p><b>{{ order.plan_name }}</b> · {{ order.amount }} FCFA · {{ order.service }}</p>
+  </div>
+  <div id="success" hidden>
+    <h1 style="color:var(--good)">✓ {{ t.success_title }}</h1>
+    <p class="muted">{{ t.your_code }}</p>
+    <div class="code" id="code">······</div>
+    <p class="muted">{{ t.code_note }}</p>
+    <form method="post" id="connectform">
+      <input type="hidden" name="phone" value="{{ order.phone }}">
+      <input type="hidden" name="code" id="codefield">
+      <button>{{ t.connect }}</button>
+    </form>
+  </div>
+  <div id="failed" hidden>
+    <h1 style="color:var(--bad)">{{ t.failed_title }}</h1>
+    <p id="failmsg"></p>
+    <a class="btn" href="{{ url_for('portal', site_id=order.site_id) }}">{{ t.try_again }}</a>
+  </div>
+</div>
+<script>
+const show = id => ['waiting','success','failed'].forEach(x => document.getElementById(x).hidden = x !== id);
+let tries = 0;
+async function poll() {
+  tries++;
+  try {
+    const r = await fetch('{{ url_for("order_status", order_id=order.id) }}', {cache: 'no-store'});
+    const d = await r.json();
+    if (d.status === 'success') {
+      show('success');
+      if (d.code) { document.getElementById('code').textContent = d.code; document.getElementById('codefield').value = d.code; }
+      document.getElementById('connectform').action = d.connect_url;
+      return;
+    }
+    if (d.status === 'failed') { document.getElementById('failmsg').textContent = d.message; show('failed'); return; }
+  } catch (e) { /* network blip on a weak hotspot: keep polling */ }
+  setTimeout(poll, tries < 30 ? 2000 : 5000);
+}
+poll();
+</script>
+{% endblock %}

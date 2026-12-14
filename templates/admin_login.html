@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="card">
+  <h1>Operator dashboard</h1>
+  <form method="post">
+    <label for="pw">Password</label>
+    <input type="password" id="pw" name="password" autocomplete="current-password" required>
+    <button>Sign in</button>
+  </form>
+</div>
+{% endblock %}

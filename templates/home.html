@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="card">
+  <h1>{{ t.partner_sites }}</h1>
+  <p class="muted">Hotspot simulator: each link stands in for joining that venue's Wi-Fi.</p>
+  {% for s in sites %}
+    <a class="btn secondary" href="{{ url_for('hotspot', site_id=s.id) }}">{{ s.name }} · {{ s.city }}</a>
+  {% endfor %}
+  <a class="btn" href="{{ url_for('admin') }}" style="background:var(--ink)">Operator dashboard</a>
+</div>
+{% endblock %}
